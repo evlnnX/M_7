@@ -1,0 +1,1888 @@
+-- ==========================================
+-- سكربت M7 الاحترافي (Luau / Mobile + PC)
+-- ==========================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local camera = Workspace.CurrentCamera
+local mouse = player:GetMouse()
+
+local existingGui = player:WaitForChild("PlayerGui"):FindFirstChild("M7_ControlHub")
+if existingGui then
+	existingGui:Destroy()
+end
+
+-- ==========================================
+-- لغات العالم وترجمة الواجهة بالكامل
+-- ==========================================
+local LANGUAGES = {
+	{
+		code = "ar",
+		nativeName = "العربية",
+		promptTitle = "وش لغتك؟",
+		promptSub = "اختر لغتك وسيتم حفظها لهذا الحساب تلقائياً",
+		confirmBtn = "تأكيد اللغة",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "اللاعب",
+		tabTools = "الأدوات",
+		tabTp = "الانتقال",
+		tabServer = "السيرفر",
+		walkSpeed = "سرعة المشي",
+		fly = "طيران",
+		jumpPower = "قوة القفزة",
+		wallWalk = "المشي على الجدران",
+		infJump = "قفز لانهائي",
+		noClip = "اختراق الجدران",
+		tpTool = "أداة الانتقال",
+		esp = "كشف اللاعبين",
+		invisTool = "أداة اختفاء",
+		saveCurrentLoc = "احفظ الموقع الحالي",
+		locPlaceholder = "اسم الموقع...",
+		saveBtn = "حفظ",
+		savedPlaces = "الأماكن المحفوظة",
+		savePoint = "حفظ نقطة",
+		deleteBtn = "حذف",
+		playersLbl = "اللاعبون",
+		inServer = "داخل السيرفر",
+		rejoin = "إعادة الانضمام",
+		sameServer = "نفس السيرفر",
+		prevServer = "العودة للسيرفر السابق",
+		noPrevServer = "لا يوجد سيرفر سابق محفوظ",
+		prevServerPrefix = "السيرفر السابق: ",
+		hopServer = "تبديل السيرفر",
+		hopSub = "الانتقال إلى سيرفر آخر",
+		tpToolName = "أداة الانتقال M7",
+		invisToolName = "أداة اختفاء M7",
+	},
+	{
+		code = "en",
+		nativeName = "English",
+		promptTitle = "What is your language?",
+		promptSub = "Choose your language to save it for this account",
+		confirmBtn = "Confirm",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Player",
+		tabTools = "Tools",
+		tabTp = "Teleport",
+		tabServer = "Server",
+		walkSpeed = "Walk Speed",
+		fly = "Fly",
+		jumpPower = "Jump Power",
+		wallWalk = "Wall Walk",
+		infJump = "Infinite Jump",
+		noClip = "NoClip",
+		tpTool = "Teleport Tool",
+		esp = "Player ESP",
+		invisTool = "Invisible Tool",
+		saveCurrentLoc = "Save Current Location",
+		locPlaceholder = "Location name...",
+		saveBtn = "Save",
+		savedPlaces = "Saved Locations",
+		savePoint = "Save Point",
+		deleteBtn = "Del",
+		playersLbl = "Players",
+		inServer = "In Server",
+		rejoin = "Rejoin",
+		sameServer = "Same server",
+		prevServer = "Previous Server",
+		noPrevServer = "No previous server saved",
+		prevServerPrefix = "Previous: ",
+		hopServer = "Server Hop",
+		hopSub = "Switch to another server",
+		tpToolName = "M7 TP Tool",
+		invisToolName = "M7 Invis Tool",
+	},
+	{
+		code = "es",
+		nativeName = "Español",
+		promptTitle = "¿Cuál es tu idioma?",
+		promptSub = "Elige tu idioma para guardarlo en esta cuenta",
+		confirmBtn = "Confirmar",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Jugador",
+		tabTools = "Herramientas",
+		tabTp = "Teletransporte",
+		tabServer = "Servidor",
+		walkSpeed = "Velocidad",
+		fly = "Volar",
+		jumpPower = "Salto",
+		wallWalk = "Caminar en Muros",
+		infJump = "Salto Infinito",
+		noClip = "Atravesar Muros",
+		tpTool = "Herramienta TP",
+		esp = "Ver Jugadores",
+		invisTool = "Herramienta Invisible",
+		saveCurrentLoc = "Guardar Ubicación Actual",
+		locPlaceholder = "Nombre del lugar...",
+		saveBtn = "Guardar",
+		savedPlaces = "Lugares Guardados",
+		savePoint = "Guardar Punto",
+		deleteBtn = "Borrar",
+		playersLbl = "Jugadores",
+		inServer = "En Servidor",
+		rejoin = "Reconectar",
+		sameServer = "Mismo servidor",
+		prevServer = "Servidor Anterior",
+		noPrevServer = "Sin servidor anterior",
+		prevServerPrefix = "Anterior: ",
+		hopServer = "Cambiar Servidor",
+		hopSub = "Ir a otro servidor",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 Invisible",
+	},
+	{
+		code = "fr",
+		nativeName = "Français",
+		promptTitle = "Quelle est votre langue ?",
+		promptSub = "Choisissez votre langue pour ce compte",
+		confirmBtn = "Valider",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Joueur",
+		tabTools = "Outils",
+		tabTp = "Téléportation",
+		tabServer = "Serveur",
+		walkSpeed = "Vitesse",
+		fly = "Voler",
+		jumpPower = "Saut",
+		wallWalk = "Marcher sur Murs",
+		infJump = "Saut Infini",
+		noClip = "Traverser Murs",
+		tpTool = "Outil TP",
+		esp = "ESP Joueurs",
+		invisTool = "Outil Invisible",
+		saveCurrentLoc = "Sauver Position Actuelle",
+		locPlaceholder = "Nom du lieu...",
+		saveBtn = "Sauver",
+		savedPlaces = "Lieux Sauvegardés",
+		savePoint = "Sauver Point",
+		deleteBtn = "Suppr",
+		playersLbl = "Joueurs",
+		inServer = "Dans le Serveur",
+		rejoin = "Rejoindre",
+		sameServer = "Même serveur",
+		prevServer = "Serveur Précédent",
+		noPrevServer = "Aucun serveur précédent",
+		prevServerPrefix = "Précédent : ",
+		hopServer = "Changer Serveur",
+		hopSub = "Aller sur un autre serveur",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 Invisible",
+	},
+	{
+		code = "de",
+		nativeName = "Deutsch",
+		promptTitle = "Welche Sprache sprichst du?",
+		promptSub = "Wähle deine Sprache für dieses Konto",
+		confirmBtn = "Bestätigen",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Spieler",
+		tabTools = "Werkzeuge",
+		tabTp = "Teleport",
+		tabServer = "Server",
+		walkSpeed = "Lauftempo",
+		fly = "Fliegen",
+		jumpPower = "Sprungkraft",
+		wallWalk = "Wandlaufen",
+		infJump = "Unendlich Sprung",
+		noClip = "Durch Wände",
+		tpTool = "TP-Werkzeug",
+		esp = "Spieler-ESP",
+		invisTool = "Unsichtbar-Tool",
+		saveCurrentLoc = "Aktuellen Ort Speichern",
+		locPlaceholder = "Ortsname...",
+		saveBtn = "Speichern",
+		savedPlaces = "Gespeicherte Orte",
+		savePoint = "Punkt Speichern",
+		deleteBtn = "Löschen",
+		playersLbl = "Spieler",
+		inServer = "Auf Server",
+		rejoin = "Neu Verbinden",
+		sameServer = "Gleicher Server",
+		prevServer = "Vorheriger Server",
+		noPrevServer = "Kein vorheriger Server",
+		prevServerPrefix = "Vorherig: ",
+		hopServer = "Server Wechseln",
+		hopSub = "Anderen Server suchen",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 Unsichtbar",
+	},
+	{
+		code = "pt",
+		nativeName = "Português",
+		promptTitle = "Qual é o seu idioma?",
+		promptSub = "Escolha o idioma para salvar nesta conta",
+		confirmBtn = "Confirmar",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Jogador",
+		tabTools = "Ferramentas",
+		tabTp = "Teleporte",
+		tabServer = "Servidor",
+		walkSpeed = "Velocidade",
+		fly = "Voar",
+		jumpPower = "Pulo",
+		wallWalk = "Andar nas Paredes",
+		infJump = "Pulo Infinito",
+		noClip = "Atravessar Paredes",
+		tpTool = "Ferramenta TP",
+		esp = "ESP Jogadores",
+		invisTool = "Ferramenta Invisível",
+		saveCurrentLoc = "Salvar Local Atual",
+		locPlaceholder = "Nome do local...",
+		saveBtn = "Salvar",
+		savedPlaces = "Locais Salvos",
+		savePoint = "Salvar Ponto",
+		deleteBtn = "Apagar",
+		playersLbl = "Jogadores",
+		inServer = "No Servidor",
+		rejoin = "Entrar Novamente",
+		sameServer = "Mesmo servidor",
+		prevServer = "Servidor Anterior",
+		noPrevServer = "Nenhum servidor anterior",
+		prevServerPrefix = "Anterior: ",
+		hopServer = "Trocar Servidor",
+		hopSub = "Ir para outro servidor",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 Invisível",
+	},
+	{
+		code = "ru",
+		nativeName = "Русский",
+		promptTitle = "Какой у тебя язык?",
+		promptSub = "Выберите язык для сохранения на аккаунте",
+		confirmBtn = "Подтвердить",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Игрок",
+		tabTools = "Инструменты",
+		tabTp = "Телепорт",
+		tabServer = "Сервер",
+		walkSpeed = "Скорость",
+		fly = "Полёт",
+		jumpPower = "Прыжок",
+		wallWalk = "Ходьба по стенам",
+		infJump = "Бесконечный прыжок",
+		noClip = "Сквозь стены",
+		tpTool = "Инструмент ТП",
+		esp = "ESP Игроков",
+		invisTool = "Невидимка",
+		saveCurrentLoc = "Сохранить место",
+		locPlaceholder = "Название места...",
+		saveBtn = "Сохр.",
+		savedPlaces = "Сохранённые места",
+		savePoint = "Сохранить точку",
+		deleteBtn = "Удал.",
+		playersLbl = "Игроки",
+		inServer = "На сервере",
+		rejoin = "Перезайти",
+		sameServer = "Тот же сервер",
+		prevServer = "Прошлый сервер",
+		noPrevServer = "Нет прошлого сервера",
+		prevServerPrefix = "Прошлый: ",
+		hopServer = "Сменить сервер",
+		hopSub = "Перейти на другой сервер",
+		tpToolName = "M7 ТП",
+		invisToolName = "M7 Невидимка",
+	},
+	{
+		code = "tr",
+		nativeName = "Türkçe",
+		promptTitle = "Dilin ne?",
+		promptSub = "Bu hesap için dilini seç ve kaydet",
+		confirmBtn = "Onayla",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Oyuncu",
+		tabTools = "Araçlar",
+		tabTp = "Işınlan",
+		tabServer = "Sunucu",
+		walkSpeed = "Yürüme Hızı",
+		fly = "Uçma",
+		jumpPower = "Zıplama Gücü",
+		wallWalk = "Duvar Yürüme",
+		infJump = "Sınırsız Zıplama",
+		noClip = "Duvar Geçme",
+		tpTool = "Işınlanma Aracı",
+		esp = "Oyuncu ESP",
+		invisTool = "Görünmezlik Aracı",
+		saveCurrentLoc = "Mevcut Konumu Kaydet",
+		locPlaceholder = "Konum adı...",
+		saveBtn = "Kaydet",
+		savedPlaces = "Kayıtlı Yerler",
+		savePoint = "Nokta Kaydet",
+		deleteBtn = "Sil",
+		playersLbl = "Oyuncular",
+		inServer = "Sunucuda",
+		rejoin = "Tekrar Gir",
+		sameServer = "Aynı sunucu",
+		prevServer = "Önceki Sunucu",
+		noPrevServer = "Önceki sunucu yok",
+		prevServerPrefix = "Önceki: ",
+		hopServer = "Sunucu Değiştir",
+		hopSub = "Başka sunucuya geç",
+		tpToolName = "M7 Işınlan",
+		invisToolName = "M7 Görünmez",
+	},
+	{
+		code = "ja",
+		nativeName = "日本語",
+		promptTitle = "言語を選択してください",
+		promptSub = "このアカウントに言語を保存します",
+		confirmBtn = "決定",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "プレイヤー",
+		tabTools = "ツール",
+		tabTp = "テレポート",
+		tabServer = "サーバー",
+		walkSpeed = "移動速度",
+		fly = "飛行",
+		jumpPower = "ジャンプ力",
+		wallWalk = "壁歩き",
+		infJump = "無限ジャンプ",
+		noClip = "壁抜け",
+		tpTool = "TPツール",
+		esp = "プレイヤーESP",
+		invisTool = "透明ツール",
+		saveCurrentLoc = "現在地を保存",
+		locPlaceholder = "場所の名前...",
+		saveBtn = "保存",
+		savedPlaces = "保存した場所",
+		savePoint = "ポイントを保存",
+		deleteBtn = "削除",
+		playersLbl = "プレイヤー",
+		inServer = "サーバー内",
+		rejoin = "再参加",
+		sameServer = "同じサーバー",
+		prevServer = "前のサーバー",
+		noPrevServer = "履歴なし",
+		prevServerPrefix = "前: ",
+		hopServer = "サーバー移動",
+		hopSub = "別のサーバーへ移動",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 透明",
+	},
+	{
+		code = "ko",
+		nativeName = "한국어",
+		promptTitle = "언어를 선택하세요",
+		promptSub = "이 계정에 언어를 저장합니다",
+		confirmBtn = "확인",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "플레이어",
+		tabTools = "도구",
+		tabTp = "텔레포트",
+		tabServer = "서버",
+		walkSpeed = "이동 속도",
+		fly = "비행",
+		jumpPower = "점프력",
+		wallWalk = "벽 걷기",
+		infJump = "무한 점프",
+		noClip = "벽 통과",
+		tpTool = "TP 도구",
+		esp = "플레이어 ESP",
+		invisTool = "투명 도구",
+		saveCurrentLoc = "현재 위치 저장",
+		locPlaceholder = "위치 이름...",
+		saveBtn = "저장",
+		savedPlaces = "저장된 위치",
+		savePoint = "지점 저장",
+		deleteBtn = "삭제",
+		playersLbl = "플레이어",
+		inServer = "서버 접속 중",
+		rejoin = "재접속",
+		sameServer = "같은 서버",
+		prevServer = "이전 서버",
+		noPrevServer = "이전 서버 없음",
+		prevServerPrefix = "이전: ",
+		hopServer = "서버 변경",
+		hopSub = "다른 서버로 이동",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 투명",
+	},
+	{
+		code = "zh",
+		nativeName = "中文",
+		promptTitle = "请选择你的语言",
+		promptSub = "为当前账号保存语言设置",
+		confirmBtn = "确认",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "玩家",
+		tabTools = "工具",
+		tabTp = "传送",
+		tabServer = "服务器",
+		walkSpeed = "移动速度",
+		fly = "飞行",
+		jumpPower = "跳跃力",
+		wallWalk = "走墙",
+		infJump = "无限跳",
+		noClip = "穿墙",
+		tpTool = "传送工具",
+		esp = "透视玩家",
+		invisTool = "隐身工具",
+		saveCurrentLoc = "保存当前位置",
+		locPlaceholder = "位置名称...",
+		saveBtn = "保存",
+		savedPlaces = "已保存地点",
+		savePoint = "保存坐标点",
+		deleteBtn = "删除",
+		playersLbl = "玩家",
+		inServer = "在服务器内",
+		rejoin = "重新加入",
+		sameServer = "同一服务器",
+		prevServer = "上一个服务器",
+		noPrevServer = "无历史服务器",
+		prevServerPrefix = "上次: ",
+		hopServer = "切换服务器",
+		hopSub = "前往其他服务器",
+		tpToolName = "M7 传送",
+		invisToolName = "M7 隐身",
+	},
+	{
+		code = "hi",
+		nativeName = "हिन्दी",
+		promptTitle = "आपकी भाषा क्या है?",
+		promptSub = "इस खाते के लिए अपनी भाषा चुनें",
+		confirmBtn = "पुष्टि करें",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "खिलाड़ी",
+		tabTools = "टूल्स",
+		tabTp = "टेलीपोर्ट",
+		tabServer = "सर्वर",
+		walkSpeed = "चलने की गति",
+		fly = "उड़ान",
+		jumpPower = "कूदने की शक्ति",
+		wallWalk = "दीवार पर चलें",
+		infJump = "अनंत कूद",
+		noClip = "दीवार पार",
+		tpTool = "TP टूल",
+		esp = "प्लेयर ESP",
+		invisTool = "अदृश्य टूल",
+		saveCurrentLoc = "वर्तमान स्थान सहेजें",
+		locPlaceholder = "स्थान का नाम...",
+		saveBtn = "सहेजें",
+		savedPlaces = "सहेजे गए स्थान",
+		savePoint = "पॉइंट सहेजें",
+		deleteBtn = "हटाएं",
+		playersLbl = "खिलाड़ी",
+		inServer = "सर्वर में",
+		rejoin = "फिर जुड़ें",
+		sameServer = "वही सर्वर",
+		prevServer = "पिछला सर्वर",
+		noPrevServer = "कोई पिछला सर्वर नहीं",
+		prevServerPrefix = "पिछला: ",
+		hopServer = "सर्वर बदलें",
+		hopSub = "दूसरे सर्वर पर जाएं",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 अदृश्य",
+	},
+	{
+		code = "id",
+		nativeName = "Bahasa Indonesia",
+		promptTitle = "Apa bahasamu?",
+		promptSub = "Pilih bahasa untuk disimpan di akun ini",
+		confirmBtn = "Konfirmasi",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Pemain",
+		tabTools = "Alat",
+		tabTp = "Teleport",
+		tabServer = "Server",
+		walkSpeed = "Kecepatan Jalan",
+		fly = "Terbang",
+		jumpPower = "Kekuatan Lompat",
+		wallWalk = "Jalan di Dinding",
+		infJump = "Lompat Tak Terbatas",
+		noClip = "Tembus Dinding",
+		tpTool = "Alat TP",
+		esp = "ESP Pemain",
+		invisTool = "Alat Tak Terlihat",
+		saveCurrentLoc = "Simpan Lokasi Saat Ini",
+		locPlaceholder = "Nama lokasi...",
+		saveBtn = "Simpan",
+		savedPlaces = "Lokasi Tersimpan",
+		savePoint = "Simpan Titik",
+		deleteBtn = "Hapus",
+		playersLbl = "Pemain",
+		inServer = "Di Server",
+		rejoin = "Masuk Lagi",
+		sameServer = "Server sama",
+		prevServer = "Server Sebelumnya",
+		noPrevServer = "Tidak ada server lama",
+		prevServerPrefix = "Lama: ",
+		hopServer = "Ganti Server",
+		hopSub = "Pindah ke server lain",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 Tak Terlihat",
+	},
+	{
+		code = "it",
+		nativeName = "Italiano",
+		promptTitle = "Qual è la tua lingua?",
+		promptSub = "Scegli la lingua da salvare per questo account",
+		confirmBtn = "Conferma",
+		hubTitle = "M7",
+		toggleBtn = "M7",
+		tabPlayer = "Giocatore",
+		tabTools = "Strumenti",
+		tabTp = "Teletrasporto",
+		tabServer = "Server",
+		walkSpeed = "Velocità",
+		fly = "Volo",
+		jumpPower = "Salto",
+		wallWalk = "Cammina sui Muri",
+		infJump = "Salto Infinito",
+		noClip = "Attraversa Muri",
+		tpTool = "Strumento TP",
+		esp = "ESP Giocatori",
+		invisTool = "Strumento Invisibile",
+		saveCurrentLoc = "Salva Posizione Attuale",
+		locPlaceholder = "Nome luogo...",
+		saveBtn = "Salva",
+		savedPlaces = "Luoghi Salvati",
+		savePoint = "Salva Punto",
+		deleteBtn = "Elimina",
+		playersLbl = "Giocatori",
+		inServer = "Nel Server",
+		rejoin = "Rientra",
+		sameServer = "Stesso server",
+		prevServer = "Server Precedente",
+		noPrevServer = "Nessun server precedente",
+		prevServerPrefix = "Precedente: ",
+		hopServer = "Cambia Server",
+		hopSub = "Vai su un altro server",
+		tpToolName = "M7 TP",
+		invisToolName = "M7 Invisibile",
+	},
+}
+
+local langByCode = {}
+for _, entry in ipairs(LANGUAGES) do
+	langByCode[entry.code] = entry
+end
+
+-- ==========================================
+-- حفظ اللغة حسب الحساب وإعادة السؤال عند تحديث الهاك / الإصدار
+-- ==========================================
+local function getExecutorTag()
+	if identifyexecutor then
+		local ok, name = pcall(identifyexecutor)
+		if ok and type(name) == "string" and name ~= "" then
+			return name
+		end
+	end
+	return "default"
+end
+
+local function getCurrentBuildStamp()
+	return tostring(game.PlaceVersion) .. "_" .. tostring(getExecutorTag())
+end
+
+local function getAccountLangFile()
+	return "M7_Lang_Account_" .. tostring(player.UserId) .. ".json"
+end
+
+local function loadSavedLanguageForAccount()
+	local currentStamp = getCurrentBuildStamp()
+	if isfile and readfile then
+		local path = getAccountLangFile()
+		local ok, exists = pcall(isfile, path)
+		if ok and exists then
+			local rOk, raw = pcall(readfile, path)
+			if rOk and type(raw) == "string" then
+				local dOk, decoded = pcall(function()
+					return HttpService:JSONDecode(raw)
+				end)
+				if dOk and type(decoded) == "table" then
+					if decoded.code and langByCode[decoded.code] and decoded.buildStamp == currentStamp then
+						return langByCode[decoded.code]
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+
+local function saveLanguageForAccount(langEntry)
+	local payload = {
+		userId = player.UserId,
+		username = player.Name,
+		code = langEntry.code,
+		buildStamp = getCurrentBuildStamp(),
+	}
+	if writefile then
+		pcall(function()
+			writefile(getAccountLangFile(), HttpService:JSONEncode(payload))
+		end)
+	end
+end
+
+-- ==========================================
+-- حالة الميزات والأرقام
+-- ==========================================
+local state = {
+	lang = langByCode["ar"],
+	walkSpeedEnabled = false,
+	walkSpeedValue = 50,
+
+	flyEnabled = false,
+	flySpeedValue = 50,
+
+	jumpPowerEnabled = false,
+	jumpPowerValue = 100,
+
+	wallWalkEnabled = false,
+	infJumpEnabled = false,
+	noClipEnabled = false,
+
+	tpToolEnabled = false,
+	espEnabled = false,
+	invisToolEnabled = false,
+
+	savedLocations = {},
+	previousJobId = game.JobId,
+	sessionStart = os.clock(),
+}
+
+local tpToolInstance = nil
+local invisToolInstance = nil
+local espFolder = Instance.new("Folder")
+espFolder.Name = "M7_ESPFolder"
+espFolder.Parent = player:WaitForChild("PlayerGui")
+
+local flyAscend = false
+local flyDescend = false
+
+local function getCharacter()
+	return player.Character or player.CharacterAdded:Wait()
+end
+
+local function getHumanoid(char)
+	char = char or player.Character
+	return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+local function getRoot(char)
+	char = char or player.Character
+	return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+-- ==========================================
+-- الواجهة الرئيسية (ScreenGui)
+-- ==========================================
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "M7_ControlHub"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- زر فتح / إخفاء لوحة M7
+local toggleHubBtn = Instance.new("TextButton")
+toggleHubBtn.Name = "M7_ToggleBtn"
+toggleHubBtn.Size = UDim2.new(0, 86, 0, 36)
+toggleHubBtn.Position = UDim2.new(0, 14, 0.5, -18)
+toggleHubBtn.BackgroundColor3 = Color3.fromRGB(16, 17, 20)
+toggleHubBtn.TextColor3 = Color3.fromRGB(28, 224, 120)
+toggleHubBtn.Font = Enum.Font.GothamBold
+toggleHubBtn.TextSize = 14
+toggleHubBtn.Text = "M7"
+toggleHubBtn.Active = true
+toggleHubBtn.Draggable = true
+toggleHubBtn.Parent = screenGui
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 10)
+toggleCorner.Parent = toggleHubBtn
+
+local toggleStroke = Instance.new("UIStroke")
+toggleStroke.Color = Color3.fromRGB(28, 224, 120)
+toggleStroke.Thickness = 1.2
+toggleStroke.Parent = toggleHubBtn
+
+-- النافذة الرئيسية للسكربت M7
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 510, 0, 340)
+mainFrame.Position = UDim2.new(0.5, -255, 0.5, -170)
+mainFrame.BackgroundColor3 = Color3.fromRGB(12, 13, 16)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Visible = false
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 14)
+mainCorner.Parent = mainFrame
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(36, 40, 48)
+mainStroke.Thickness = 1.2
+mainStroke.Parent = mainFrame
+
+local uiScale = Instance.new("UIScale")
+uiScale.Parent = mainFrame
+local function updateScale()
+	local vp = camera.ViewportSize
+	if vp.X < 560 then
+		uiScale.Scale = math.clamp((vp.X - 24) / 510, 0.62, 1)
+	else
+		uiScale.Scale = 1
+	end
+end
+updateScale()
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+
+-- الشريط العلوي
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 42)
+topBar.BackgroundColor3 = Color3.fromRGB(17, 19, 23)
+topBar.BorderSizePixel = 0
+topBar.Parent = mainFrame
+
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim.new(0, 14)
+topCorner.Parent = topBar
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, -90, 1, 0)
+titleLabel.Position = UDim2.new(0, 14, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "M7"
+titleLabel.TextColor3 = Color3.fromRGB(28, 224, 120)
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextSize = 16
+titleLabel.TextXAlignment = Enum.TextXAlignment.Right
+titleLabel.Parent = topBar
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(0, 10, 0.5, -15)
+closeBtn.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+closeBtn.TextColor3 = Color3.fromRGB(255, 95, 95)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 14
+closeBtn.Text = "✕"
+closeBtn.Parent = topBar
+
+local closeCorner = Instance.new("UICorner")
+closeCorner.CornerRadius = UDim.new(0, 8)
+closeCorner.Parent = closeBtn
+
+closeBtn.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+end)
+
+toggleHubBtn.MouseButton1Click:Connect(function()
+	mainFrame.Visible = not mainFrame.Visible
+end)
+
+-- القائمة الجانبية للأقسام
+local sideBar = Instance.new("Frame")
+sideBar.Size = UDim2.new(0, 138, 1, -42)
+sideBar.Position = UDim2.new(0, 0, 0, 42)
+sideBar.BackgroundColor3 = Color3.fromRGB(15, 17, 21)
+sideBar.BorderSizePixel = 0
+sideBar.Parent = mainFrame
+
+local sideList = Instance.new("UIListLayout")
+sideList.Padding = UDim.new(0, 7)
+sideList.Parent = sideBar
+
+local sidePad = Instance.new("UIPadding")
+sidePad.PaddingTop = UDim.new(0, 10)
+sidePad.PaddingBottom = UDim.new(0, 56)
+sidePad.PaddingLeft = UDim.new(0, 8)
+sidePad.PaddingRight = UDim.new(0, 8)
+sidePad.Parent = sideBar
+
+-- بطاقة الحساب داخل القائمة في الأسفل يسار: (صورته + اسمه فقط)
+local accountBadge = Instance.new("Frame")
+accountBadge.Name = "AccountMenuBottomLeft"
+accountBadge.Size = UDim2.new(1, -16, 0, 40)
+accountBadge.Position = UDim2.new(0, 8, 1, -48)
+accountBadge.BackgroundColor3 = Color3.fromRGB(20, 23, 28)
+accountBadge.BorderSizePixel = 0
+accountBadge.Parent = sideBar
+
+local accCorner = Instance.new("UICorner")
+accCorner.CornerRadius = UDim.new(0, 10)
+accCorner.Parent = accountBadge
+
+local accStroke = Instance.new("UIStroke")
+accStroke.Color = Color3.fromRGB(28, 224, 120)
+accStroke.Thickness = 1
+accStroke.Parent = accountBadge
+
+local avatarImg = Instance.new("ImageLabel")
+avatarImg.Size = UDim2.new(0, 28, 0, 28)
+avatarImg.Position = UDim2.new(0, 6, 0.5, -14)
+avatarImg.BackgroundColor3 = Color3.fromRGB(28, 32, 39)
+avatarImg.BorderSizePixel = 0
+avatarImg.Parent = accountBadge
+
+local avatarCorner = Instance.new("UICorner")
+avatarCorner.CornerRadius = UDim.new(1, 0)
+avatarCorner.Parent = avatarImg
+
+pcall(function()
+	local content = Players:GetUserThumbnailAsync(
+		player.UserId,
+		Enum.ThumbnailType.HeadShot,
+		Enum.ThumbnailSize.Size100x100
+	)
+	avatarImg.Image = content
+end)
+
+local accountNameLbl = Instance.new("TextLabel")
+accountNameLbl.Size = UDim2.new(1, -40, 1, 0)
+accountNameLbl.Position = UDim2.new(0, 38, 0, 0)
+accountNameLbl.BackgroundTransparency = 1
+accountNameLbl.Text = player.DisplayName
+accountNameLbl.TextColor3 = Color3.fromRGB(240, 244, 248)
+accountNameLbl.Font = Enum.Font.GothamBold
+accountNameLbl.TextSize = 11
+accountNameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+accountNameLbl.TextXAlignment = Enum.TextXAlignment.Left
+accountNameLbl.Parent = accountBadge
+
+local contentArea = Instance.new("Frame")
+contentArea.Size = UDim2.new(1, -138, 1, -42)
+contentArea.Position = UDim2.new(0, 138, 0, 42)
+contentArea.BackgroundTransparency = 1
+contentArea.Parent = mainFrame
+
+local tabs = {}
+local tabButtons = {}
+local activeTabKey = "player"
+
+local function createTabPage(key)
+	local page = Instance.new("ScrollingFrame")
+	page.Name = key .. "Page"
+	page.Size = UDim2.new(1, 0, 1, 0)
+	page.BackgroundTransparency = 1
+	page.BorderSizePixel = 0
+	page.ScrollBarThickness = 4
+	page.ScrollBarImageColor3 = Color3.fromRGB(28, 224, 120)
+	page.CanvasSize = UDim2.new(0, 0, 0, 0)
+	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	page.Visible = false
+	page.Parent = contentArea
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 8)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = page
+
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop = UDim.new(0, 10)
+	pad.PaddingBottom = UDim.new(0, 12)
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.Parent = page
+
+	tabs[key] = page
+	return page
+end
+
+local function switchTab(key)
+	activeTabKey = key
+	for tabKey, page in pairs(tabs) do
+		page.Visible = (tabKey == key)
+	end
+	for tabKey, info in pairs(tabButtons) do
+		local active = (tabKey == key)
+		info.indicator.Visible = active
+		info.button.TextColor3 = active and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(155, 162, 175)
+		info.button.BackgroundColor3 = active and Color3.fromRGB(24, 28, 34) or Color3.fromRGB(15, 17, 21)
+	end
+end
+
+local function addTabButton(key, iconText, order)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 36)
+	btn.LayoutOrder = order
+	btn.BackgroundColor3 = Color3.fromRGB(15, 17, 21)
+	btn.Text = ""
+	btn.TextColor3 = Color3.fromRGB(155, 162, 175)
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 13
+	btn.TextXAlignment = Enum.TextXAlignment.Right
+	btn.Parent = sideBar
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = btn
+
+	local pad = Instance.new("UIPadding")
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.Parent = btn
+
+	local indicator = Instance.new("Frame")
+	indicator.Size = UDim2.new(0, 4, 0.7, 0)
+	indicator.Position = UDim2.new(0, -6, 0.15, 0)
+	indicator.BorderSizePixel = 0
+	indicator.Visible = false
+	indicator.Parent = btn
+
+	local indCorner = Instance.new("UICorner")
+	indCorner.CornerRadius = UDim.new(1, 0)
+	indCorner.Parent = indicator
+
+	local grad = Instance.new("UIGradient")
+	grad.Rotation = 90
+	grad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 224, 120)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(56, 152, 255)),
+	})
+	grad.Parent = indicator
+
+	tabButtons[key] = { button = btn, icon = iconText, indicator = indicator }
+	btn.MouseButton1Click:Connect(function()
+		switchTab(key)
+	end)
+end
+
+-- ==========================================
+-- دوال بناء العناصر
+-- ==========================================
+local localizedLabels = {}
+local function registerLabel(obj, key, prefix, suffix)
+	table.insert(localizedLabels, {
+		obj = obj,
+		key = key,
+		prefix = prefix or "",
+		suffix = suffix or "",
+		isPlaceholder = obj:IsA("TextBox"),
+	})
+end
+
+local function addGradientDivider(parent, order)
+	local line = Instance.new("Frame")
+	line.Size = UDim2.new(1, 0, 0, 2)
+	line.LayoutOrder = order
+	line.BorderSizePixel = 0
+	line.Parent = parent
+
+	local grad = Instance.new("UIGradient")
+	grad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 224, 120)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(56, 152, 255)),
+	})
+	grad.Parent = line
+end
+
+local function createToggleRow(parent, order, langKey, initialValue, defaultNum, onToggle, onNumChange)
+	local row = Instance.new("Frame")
+	row.Size = UDim2.new(1, 0, 0, 46)
+	row.LayoutOrder = order
+	row.BackgroundColor3 = Color3.fromRGB(20, 22, 27)
+	row.BorderSizePixel = 0
+	row.Parent = parent
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = row
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(0.54, 0, 1, 0)
+	lbl.Position = UDim2.new(0.42, 0, 0, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.TextColor3 = Color3.fromRGB(235, 238, 245)
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 13
+	lbl.TextXAlignment = Enum.TextXAlignment.Right
+	lbl.Parent = row
+	registerLabel(lbl, langKey)
+
+	local switchTrack = Instance.new("TextButton")
+	switchTrack.Size = UDim2.new(0, 52, 0, 28)
+	switchTrack.Position = UDim2.new(0, 12, 0.5, -14)
+	switchTrack.BackgroundColor3 = initialValue and Color3.fromRGB(28, 224, 120) or Color3.fromRGB(45, 48, 56)
+	switchTrack.Text = ""
+	switchTrack.Parent = row
+
+	local trackCorner = Instance.new("UICorner")
+	trackCorner.CornerRadius = UDim.new(1, 0)
+	trackCorner.Parent = switchTrack
+
+	local knob = Instance.new("Frame")
+	knob.Size = UDim2.new(0, 22, 0, 22)
+	knob.Position = initialValue and UDim2.new(1, -25, 0.5, -11) or UDim2.new(0, 3, 0.5, -11)
+	knob.BackgroundColor3 = Color3.fromRGB(235, 238, 245)
+	knob.BorderSizePixel = 0
+	knob.Parent = switchTrack
+
+	local knobCorner = Instance.new("UICorner")
+	knobCorner.CornerRadius = UDim.new(1, 0)
+	knobCorner.Parent = knob
+
+	local active = initialValue
+
+	local function setVisualState(isOn)
+		active = isOn
+		switchTrack.BackgroundColor3 = isOn and Color3.fromRGB(28, 224, 120) or Color3.fromRGB(45, 48, 56)
+		knob:TweenPosition(
+			isOn and UDim2.new(1, -25, 0.5, -11) or UDim2.new(0, 3, 0.5, -11),
+			Enum.EasingDirection.Out,
+			Enum.EasingStyle.Quad,
+			0.14,
+			true
+		)
+	end
+
+	switchTrack.MouseButton1Click:Connect(function()
+		setVisualState(not active)
+		if onToggle then
+			onToggle(active)
+		end
+	end)
+
+	if defaultNum ~= nil then
+		local numBox = Instance.new("TextBox")
+		numBox.Size = UDim2.new(0, 56, 0, 28)
+		numBox.Position = UDim2.new(0, 74, 0.5, -14)
+		numBox.BackgroundColor3 = Color3.fromRGB(14, 16, 20)
+		numBox.Text = tostring(defaultNum)
+		numBox.TextColor3 = Color3.fromRGB(28, 224, 120)
+		numBox.Font = Enum.Font.GothamBold
+		numBox.TextSize = 13
+		numBox.ClearTextOnFocus = false
+		numBox.Parent = row
+
+		local numCorner = Instance.new("UICorner")
+		numCorner.CornerRadius = UDim.new(0, 7)
+		numCorner.Parent = numBox
+
+		numBox.FocusLost:Connect(function()
+			local parsed = tonumber(numBox.Text)
+			if parsed then
+				numBox.Text = tostring(parsed)
+				if onNumChange then
+					onNumChange(parsed)
+				end
+			else
+				numBox.Text = tostring(defaultNum)
+			end
+		end)
+	end
+
+	return setVisualState
+end
+
+-- ==========================================
+-- أزرار الصعود والهبوط للطيران
+-- ==========================================
+local flyControlsFrame = Instance.new("Frame")
+flyControlsFrame.Size = UDim2.new(0, 120, 0, 44)
+flyControlsFrame.Position = UDim2.new(1, -134, 0.72, 0)
+flyControlsFrame.BackgroundTransparency = 1
+flyControlsFrame.Visible = false
+flyControlsFrame.Parent = screenGui
+
+local upBtn = Instance.new("TextButton")
+upBtn.Size = UDim2.new(0, 54, 0, 40)
+upBtn.Position = UDim2.new(0, 0, 0, 0)
+upBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 27)
+upBtn.TextColor3 = Color3.fromRGB(28, 224, 120)
+upBtn.Font = Enum.Font.GothamBold
+upBtn.TextSize = 16
+upBtn.Text = "▲"
+upBtn.Parent = flyControlsFrame
+
+local upCorner = Instance.new("UICorner")
+upCorner.CornerRadius = UDim.new(0, 10)
+upCorner.Parent = upBtn
+
+local downBtn = Instance.new("TextButton")
+downBtn.Size = UDim2.new(0, 54, 0, 40)
+downBtn.Position = UDim2.new(0, 62, 0, 0)
+downBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 27)
+downBtn.TextColor3 = Color3.fromRGB(56, 152, 255)
+downBtn.Font = Enum.Font.GothamBold
+downBtn.TextSize = 16
+downBtn.Text = "▼"
+downBtn.Parent = flyControlsFrame
+
+local downCorner = Instance.new("UICorner")
+downCorner.CornerRadius = UDim.new(0, 10)
+downCorner.Parent = downBtn
+
+upBtn.MouseButton1Down:Connect(function() flyAscend = true end)
+upBtn.MouseButton1Up:Connect(function() flyAscend = false end)
+upBtn.MouseLeave:Connect(function() flyAscend = false end)
+
+downBtn.MouseButton1Down:Connect(function() flyDescend = true end)
+downBtn.MouseButton1Up:Connect(function() flyDescend = false end)
+downBtn.MouseLeave:Connect(function() flyDescend = false end)
+
+-- ==========================================
+-- دوال الأدوات
+-- ==========================================
+local function giveTeleportTool()
+	if tpToolInstance then tpToolInstance:Destroy() end
+	local tool = Instance.new("Tool")
+	tool.Name = state.lang.tpToolName
+	tool.RequiresHandle = false
+	tool.Parent = player:WaitForChild("Backpack")
+
+	tool.Activated:Connect(function()
+		local root = getRoot()
+		if root and mouse.Hit then
+			root.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0, 3, 0))
+		end
+	end)
+	tpToolInstance = tool
+end
+
+local function removeTeleportTool()
+	if tpToolInstance then
+		tpToolInstance:Destroy()
+		tpToolInstance = nil
+	end
+end
+
+local function setCharacterVisibility(char, visible)
+	if not char then return end
+	for _, part in ipairs(char:GetDescendants()) do
+		if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+			part.LocalTransparencyModifier = visible and 0 or 1
+		elseif part:IsA("Decal") then
+			part.Transparency = visible and 0 or 1
+		end
+	end
+end
+
+local function giveInvisibleTool()
+	if invisToolInstance then invisToolInstance:Destroy() end
+	local tool = Instance.new("Tool")
+	tool.Name = state.lang.invisToolName
+	tool.RequiresHandle = false
+	tool.Parent = player:WaitForChild("Backpack")
+
+	local hidden = false
+	tool.Activated:Connect(function()
+		hidden = not hidden
+		setCharacterVisibility(player.Character, not hidden)
+	end)
+	invisToolInstance = tool
+end
+
+local function removeInvisibleTool()
+	setCharacterVisibility(player.Character, true)
+	if invisToolInstance then
+		invisToolInstance:Destroy()
+		invisToolInstance = nil
+	end
+end
+
+local function clearESP()
+	for _, item in ipairs(espFolder:GetChildren()) do
+		item:Destroy()
+	end
+end
+
+local function refreshESP()
+	clearESP()
+	if not state.espEnabled then return end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+			local highlight = Instance.new("Highlight")
+			highlight.Name = plr.Name .. "_ESP"
+			highlight.Adornee = plr.Character
+			highlight.FillColor = Color3.fromRGB(28, 224, 120)
+			highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+			highlight.FillTransparency = 0.55
+			highlight.OutlineTransparency = 0
+			highlight.Parent = espFolder
+		end
+	end
+end
+
+Players.PlayerAdded:Connect(function(plr)
+	plr.CharacterAdded:Connect(function()
+		if state.espEnabled then
+			task.wait(0.5)
+			refreshESP()
+		end
+	end)
+end)
+
+Players.PlayerRemoving:Connect(function()
+	if state.espEnabled then
+		refreshESP()
+	end
+end)
+
+-- ==========================================
+-- إنشاء الصفحات الأربع
+-- ==========================================
+local playerPage = createTabPage("player")
+local toolsPage = createTabPage("tools")
+local tpPage = createTabPage("tp")
+local serverPage = createTabPage("server")
+
+addTabButton("player", "👤", 1)
+addTabButton("tools", "🔧", 2)
+addTabButton("tp", "📍", 3)
+addTabButton("server", "🌐", 4)
+
+-- --- صفحة اللاعب ---
+createToggleRow(playerPage, 1, "walkSpeed", false, state.walkSpeedValue,
+	function(on) state.walkSpeedEnabled = on end,
+	function(val) state.walkSpeedValue = val end
+)
+addGradientDivider(playerPage, 2)
+
+createToggleRow(playerPage, 3, "fly", false, state.flySpeedValue,
+	function(on)
+		state.flyEnabled = on
+		flyControlsFrame.Visible = on
+		local root = getRoot()
+		if root then root.Anchored = false end
+	end,
+	function(val) state.flySpeedValue = val end
+)
+addGradientDivider(playerPage, 4)
+
+createToggleRow(playerPage, 5, "jumpPower", false, state.jumpPowerValue,
+	function(on) state.jumpPowerEnabled = on end,
+	function(val) state.jumpPowerValue = val end
+)
+addGradientDivider(playerPage, 6)
+
+createToggleRow(playerPage, 7, "wallWalk", false, nil,
+	function(on) state.wallWalkEnabled = on end,
+	nil
+)
+addGradientDivider(playerPage, 8)
+
+createToggleRow(playerPage, 9, "infJump", false, nil,
+	function(on) state.infJumpEnabled = on end,
+	nil
+)
+addGradientDivider(playerPage, 10)
+
+createToggleRow(playerPage, 11, "noClip", false, nil,
+	function(on) state.noClipEnabled = on end,
+	nil
+)
+
+-- --- صفحة الأدوات ---
+createToggleRow(toolsPage, 1, "tpTool", false, nil,
+	function(on)
+		state.tpToolEnabled = on
+		if on then giveTeleportTool() else removeTeleportTool() end
+	end,
+	nil
+)
+addGradientDivider(toolsPage, 2)
+
+createToggleRow(toolsPage, 3, "esp", false, nil,
+	function(on)
+		state.espEnabled = on
+		refreshESP()
+	end,
+	nil
+)
+addGradientDivider(toolsPage, 4)
+
+createToggleRow(toolsPage, 5, "invisTool", false, nil,
+	function(on)
+		state.invisToolEnabled = on
+		if on then giveInvisibleTool() else removeInvisibleTool() end
+	end,
+	nil
+)
+
+-- --- صفحة الانتقال ---
+local saveCard = Instance.new("Frame")
+saveCard.Size = UDim2.new(1, 0, 0, 96)
+saveCard.LayoutOrder = 1
+saveCard.BackgroundColor3 = Color3.fromRGB(16, 26, 22)
+saveCard.BorderSizePixel = 0
+saveCard.Parent = tpPage
+
+local saveCardCorner = Instance.new("UICorner")
+saveCardCorner.CornerRadius = UDim.new(0, 12)
+saveCardCorner.Parent = saveCard
+
+local saveTitle = Instance.new("TextLabel")
+saveTitle.Size = UDim2.new(1, -20, 0, 24)
+saveTitle.Position = UDim2.new(0, 10, 0, 8)
+saveTitle.BackgroundTransparency = 1
+saveTitle.TextColor3 = Color3.fromRGB(28, 224, 120)
+saveTitle.Font = Enum.Font.GothamBold
+saveTitle.TextSize = 13
+saveTitle.TextXAlignment = Enum.TextXAlignment.Right
+saveTitle.Parent = saveCard
+registerLabel(saveTitle, "saveCurrentLoc", "📍 ")
+
+local locNameBox = Instance.new("TextBox")
+locNameBox.Size = UDim2.new(0.64, -14, 0, 38)
+locNameBox.Position = UDim2.new(0.35, 0, 0, 42)
+locNameBox.BackgroundColor3 = Color3.fromRGB(28, 31, 37)
+locNameBox.Text = ""
+locNameBox.TextColor3 = Color3.fromRGB(240, 242, 246)
+locNameBox.PlaceholderColor3 = Color3.fromRGB(140, 146, 158)
+locNameBox.Font = Enum.Font.Gotham
+locNameBox.TextSize = 13
+locNameBox.TextXAlignment = Enum.TextXAlignment.Right
+locNameBox.Parent = saveCard
+registerLabel(locNameBox, "locPlaceholder")
+
+local locCorner = Instance.new("UICorner")
+locCorner.CornerRadius = UDim.new(0, 10)
+locCorner.Parent = locNameBox
+
+local saveBtn = Instance.new("TextButton")
+saveBtn.Size = UDim2.new(0.31, 0, 0, 38)
+saveBtn.Position = UDim2.new(0, 10, 0, 42)
+saveBtn.BackgroundColor3 = Color3.fromRGB(28, 224, 120)
+saveBtn.TextColor3 = Color3.fromRGB(10, 14, 12)
+saveBtn.Font = Enum.Font.GothamBold
+saveBtn.TextSize = 13
+saveBtn.Parent = saveCard
+registerLabel(saveBtn, "saveBtn", "💾 ")
+
+local saveBtnCorner = Instance.new("UICorner")
+saveBtnCorner.CornerRadius = UDim.new(0, 10)
+saveBtnCorner.Parent = saveBtn
+
+local savedListContainer = Instance.new("Frame")
+savedListContainer.Size = UDim2.new(1, 0, 0, 0)
+savedListContainer.LayoutOrder = 3
+savedListContainer.BackgroundTransparency = 1
+savedListContainer.AutomaticSize = Enum.AutomaticSize.Y
+savedListContainer.Visible = false
+savedListContainer.Parent = tpPage
+
+local savedListLayout = Instance.new("UIListLayout")
+savedListLayout.Padding = UDim.new(0, 6)
+savedListLayout.Parent = savedListContainer
+
+local savedHeaderRow = Instance.new("Frame")
+savedHeaderRow.Size = UDim2.new(1, 0, 0, 44)
+savedHeaderRow.LayoutOrder = 2
+savedHeaderRow.BackgroundColor3 = Color3.fromRGB(20, 22, 27)
+savedHeaderRow.BorderSizePixel = 0
+savedHeaderRow.Parent = tpPage
+
+local savedHeaderCorner = Instance.new("UICorner")
+savedHeaderCorner.CornerRadius = UDim.new(0, 10)
+savedHeaderCorner.Parent = savedHeaderRow
+
+local savedHeaderBtn = Instance.new("TextButton")
+savedHeaderBtn.Size = UDim2.new(1, 0, 1, 0)
+savedHeaderBtn.BackgroundTransparency = 1
+savedHeaderBtn.TextColor3 = Color3.fromRGB(235, 238, 245)
+savedHeaderBtn.Font = Enum.Font.GothamBold
+savedHeaderBtn.TextSize = 13
+savedHeaderBtn.Parent = savedHeaderRow
+
+local function rebuildSavedLocationsUI()
+	savedHeaderBtn.Text = string.format("📁 %s          📌 %d  ❯", state.lang.savedPlaces, #state.savedLocations)
+	for _, child in ipairs(savedListContainer:GetChildren()) do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+
+	for idx, item in ipairs(state.savedLocations) do
+		local entry = Instance.new("Frame")
+		entry.Size = UDim2.new(1, 0, 0, 38)
+		entry.BackgroundColor3 = Color3.fromRGB(24, 27, 33)
+		entry.Parent = savedListContainer
+
+		local eCorner = Instance.new("UICorner")
+		eCorner.CornerRadius = UDim.new(0, 8)
+		eCorner.Parent = entry
+
+		local goBtn = Instance.new("TextButton")
+		goBtn.Size = UDim2.new(0.76, -8, 1, 0)
+		goBtn.Position = UDim2.new(0.24, 0, 0, 0)
+		goBtn.BackgroundTransparency = 1
+		goBtn.Text = "📍 " .. item.name
+		goBtn.TextColor3 = Color3.fromRGB(240, 242, 246)
+		goBtn.Font = Enum.Font.GothamBold
+		goBtn.TextSize = 12
+		goBtn.TextXAlignment = Enum.TextXAlignment.Right
+		goBtn.Parent = entry
+
+		goBtn.MouseButton1Click:Connect(function()
+			local root = getRoot()
+			if root then
+				root.CFrame = CFrame.new(item.pos + Vector3.new(0, 3, 0))
+			end
+		end)
+
+		local delBtn = Instance.new("TextButton")
+		delBtn.Size = UDim2.new(0.2, 0, 0.72, 0)
+		delBtn.Position = UDim2.new(0.02, 0, 0.14, 0)
+		delBtn.BackgroundColor3 = Color3.fromRGB(45, 24, 28)
+		delBtn.TextColor3 = Color3.fromRGB(255, 105, 105)
+		delBtn.Font = Enum.Font.GothamBold
+		delBtn.TextSize = 11
+		delBtn.Text = state.lang.deleteBtn
+		delBtn.Parent = entry
+
+		local delCorner = Instance.new("UICorner")
+		delCorner.CornerRadius = UDim.new(0, 6)
+		delCorner.Parent = delBtn
+
+		delBtn.MouseButton1Click:Connect(function()
+			table.remove(state.savedLocations, idx)
+			rebuildSavedLocationsUI()
+		end)
+	end
+end
+
+savedHeaderBtn.MouseButton1Click:Connect(function()
+	savedListContainer.Visible = not savedListContainer.Visible
+end)
+
+local function saveCurrentPoint(customName)
+	local root = getRoot()
+	if not root then return end
+	local nameToUse = (customName and customName ~= "") and customName or ("#" .. tostring(#state.savedLocations + 1))
+	table.insert(state.savedLocations, {
+		name = nameToUse,
+		pos = root.Position,
+	})
+	locNameBox.Text = ""
+	rebuildSavedLocationsUI()
+end
+
+saveBtn.MouseButton1Click:Connect(function()
+	saveCurrentPoint(locNameBox.Text)
+end)
+
+addGradientDivider(tpPage, 4)
+
+local quickSaveBtn = Instance.new("TextButton")
+quickSaveBtn.Size = UDim2.new(1, 0, 0, 44)
+quickSaveBtn.LayoutOrder = 5
+quickSaveBtn.BackgroundColor3 = Color3.fromRGB(20, 22, 27)
+quickSaveBtn.TextColor3 = Color3.fromRGB(28, 224, 120)
+quickSaveBtn.Font = Enum.Font.GothamBold
+quickSaveBtn.TextSize = 14
+quickSaveBtn.Parent = tpPage
+registerLabel(quickSaveBtn, "savePoint", "💾💾 ")
+
+local quickCorner = Instance.new("UICorner")
+quickCorner.CornerRadius = UDim.new(0, 10)
+quickCorner.Parent = quickSaveBtn
+
+quickSaveBtn.MouseButton1Click:Connect(function()
+	saveCurrentPoint(nil)
+end)
+
+-- --- صفحة السيرفر ---
+local serverInfoCard = Instance.new("Frame")
+serverInfoCard.Size = UDim2.new(1, 0, 0, 64)
+serverInfoCard.LayoutOrder = 1
+serverInfoCard.BackgroundColor3 = Color3.fromRGB(20, 22, 27)
+serverInfoCard.Parent = serverPage
+
+local sInfoCorner = Instance.new("UICorner")
+sInfoCorner.CornerRadius = UDim.new(0, 12)
+sInfoCorner.Parent = serverInfoCard
+
+local playersCountLbl = Instance.new("TextLabel")
+playersCountLbl.Size = UDim2.new(0.5, -12, 1, 0)
+playersCountLbl.Position = UDim2.new(0.5, 0, 0, 0)
+playersCountLbl.BackgroundTransparency = 1
+playersCountLbl.TextColor3 = Color3.fromRGB(235, 238, 245)
+playersCountLbl.Font = Enum.Font.GothamBold
+playersCountLbl.TextSize = 13
+playersCountLbl.TextXAlignment = Enum.TextXAlignment.Right
+playersCountLbl.Parent = serverInfoCard
+
+local timerLbl = Instance.new("TextLabel")
+timerLbl.Size = UDim2.new(0.5, -12, 0.55, 0)
+timerLbl.Position = UDim2.new(0, 12, 0, 6)
+timerLbl.BackgroundTransparency = 1
+timerLbl.Text = "00:00:00"
+timerLbl.TextColor3 = Color3.fromRGB(28, 224, 120)
+timerLbl.Font = Enum.Font.Code
+timerLbl.TextSize = 16
+timerLbl.TextXAlignment = Enum.TextXAlignment.Left
+timerLbl.Parent = serverInfoCard
+
+local subTimerLbl = Instance.new("TextLabel")
+subTimerLbl.Size = UDim2.new(0.5, -12, 0.4, 0)
+subTimerLbl.Position = UDim2.new(0, 12, 0.54, 0)
+subTimerLbl.BackgroundTransparency = 1
+subTimerLbl.TextColor3 = Color3.fromRGB(145, 152, 165)
+subTimerLbl.Font = Enum.Font.Gotham
+subTimerLbl.TextSize = 11
+subTimerLbl.TextXAlignment = Enum.TextXAlignment.Left
+subTimerLbl.Parent = serverInfoCard
+registerLabel(subTimerLbl, "inServer")
+
+addGradientDivider(serverPage, 2)
+
+local function createServerActionButton(order, titleKey, subKey, badgeText, badgeColor, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1, 0, 0, 56)
+	btn.LayoutOrder = order
+	btn.BackgroundColor3 = Color3.fromRGB(20, 22, 27)
+	btn.Text = ""
+	btn.Parent = serverPage
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 10)
+	c.Parent = btn
+
+	local badge = Instance.new("Frame")
+	badge.Size = UDim2.new(0, 38, 0, 38)
+	badge.Position = UDim2.new(1, -48, 0.5, -19)
+	badge.BackgroundColor3 = badgeColor
+	badge.Parent = btn
+
+	local bCorner = Instance.new("UICorner")
+	bCorner.CornerRadius = UDim.new(0, 9)
+	bCorner.Parent = badge
+
+	local bText = Instance.new("TextLabel")
+	bText.Size = UDim2.new(1, 0, 1, 0)
+	bText.BackgroundTransparency = 1
+	bText.Text = badgeText
+	bText.TextColor3 = Color3.fromRGB(255, 255, 255)
+	bText.Font = Enum.Font.GothamBold
+	bText.TextSize = 15
+	bText.Parent = badge
+
+	local tLbl = Instance.new("TextLabel")
+	tLbl.Size = UDim2.new(1, -110, 0, 22)
+	tLbl.Position = UDim2.new(0, 12, 0, 8)
+	tLbl.BackgroundTransparency = 1
+	tLbl.TextColor3 = Color3.fromRGB(240, 242, 246)
+	tLbl.Font = Enum.Font.GothamBold
+	tLbl.TextSize = 13
+	tLbl.TextXAlignment = Enum.TextXAlignment.Right
+	tLbl.Parent = btn
+	registerLabel(tLbl, titleKey)
+
+	local sLbl = Instance.new("TextLabel")
+	sLbl.Size = UDim2.new(1, -110, 0, 18)
+	sLbl.Position = UDim2.new(0, 12, 0, 30)
+	sLbl.BackgroundTransparency = 1
+	sLbl.TextColor3 = Color3.fromRGB(145, 152, 165)
+	sLbl.Font = Enum.Font.Gotham
+	sLbl.TextSize = 11
+	sLbl.TextXAlignment = Enum.TextXAlignment.Right
+	sLbl.Parent = btn
+	registerLabel(sLbl, subKey)
+
+	btn.MouseButton1Click:Connect(callback)
+	return sLbl
+end
+
+createServerActionButton(3, "rejoin", "sameServer", "↻", Color3.fromRGB(36, 92, 138), function()
+	TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, player)
+end)
+
+local prevServerSub = createServerActionButton(4, "prevServer", "noPrevServer", "⏮", Color3.fromRGB(122, 86, 28), function()
+	if state.previousJobId and state.previousJobId ~= "" and state.previousJobId ~= game.JobId then
+		TeleportService:TeleportToPlaceInstance(game.PlaceId, state.previousJobId, player)
+	end
+end)
+
+createServerActionButton(5, "hopServer", "hopSub", "🌐", Color3.fromRGB(76, 54, 138), function()
+	state.previousJobId = game.JobId
+	prevServerSub.Text = state.lang.prevServerPrefix .. string.sub(game.JobId, 1, 8)
+	pcall(function()
+		local url = string.format("https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=Asc&limit=100", game.PlaceId)
+		local response = game:HttpGet(url)
+		local data = HttpService:JSONDecode(response)
+		if data and data.data then
+			for _, srv in ipairs(data.data) do
+				if srv.id ~= game.JobId and srv.playing < srv.maxPlayers then
+					TeleportService:TeleportToPlaceInstance(game.PlaceId, srv.id, player)
+					return
+				end
+			end
+		end
+	end)
+	TeleportService:Teleport(game.PlaceId, player)
+end)
+
+-- ==========================================
+-- تطبيق اللغة المختارة على كامل الواجهة
+-- ==========================================
+local function applyLanguage(langEntry)
+	state.lang = langEntry
+	titleLabel.Text = langEntry.hubTitle
+	toggleHubBtn.Text = langEntry.toggleBtn
+
+	for key, info in pairs(tabButtons) do
+		if key == "player" then
+			info.button.Text = info.icon .. "  " .. langEntry.tabPlayer
+		elseif key == "tools" then
+			info.button.Text = info.icon .. "  " .. langEntry.tabTools
+		elseif key == "tp" then
+			info.button.Text = info.icon .. "  " .. langEntry.tabTp
+		elseif key == "server" then
+			info.button.Text = info.icon .. "  " .. langEntry.tabServer
+		end
+	end
+
+	for _, item in ipairs(localizedLabels) do
+		local val = langEntry[item.key] or item.key
+		if item.isPlaceholder then
+			item.obj.PlaceholderText = item.prefix .. val .. item.suffix
+		else
+			item.obj.Text = item.prefix .. val .. item.suffix
+		end
+	end
+
+	rebuildSavedLocationsUI()
+	switchTab(activeTabKey)
+end
+
+-- ==========================================
+-- نافذة اختيار اللغة عند التشغيل ("وش لغتك؟")
+-- ==========================================
+local langBackdrop = Instance.new("Frame")
+langBackdrop.Name = "LanguagePickerModal"
+langBackdrop.Size = UDim2.new(1, 0, 1, 0)
+langBackdrop.BackgroundColor3 = Color3.fromRGB(6, 7, 10)
+langBackdrop.BackgroundTransparency = 0.25
+langBackdrop.BorderSizePixel = 0
+langBackdrop.ZIndex = 20
+langBackdrop.Visible = false
+langBackdrop.Parent = screenGui
+
+local langCard = Instance.new("Frame")
+langCard.Size = UDim2.new(0, 440, 0, 310)
+langCard.Position = UDim2.new(0.5, -220, 0.5, -155)
+langCard.BackgroundColor3 = Color3.fromRGB(15, 17, 21)
+langCard.BorderSizePixel = 0
+langCard.ZIndex = 21
+langCard.Parent = langBackdrop
+
+local langCardCorner = Instance.new("UICorner")
+langCardCorner.CornerRadius = UDim.new(0, 16)
+langCardCorner.Parent = langCard
+
+local langCardStroke = Instance.new("UIStroke")
+langCardStroke.Color = Color3.fromRGB(28, 224, 120)
+langCardStroke.Thickness = 1.3
+langCardStroke.Parent = langCard
+
+local langScale = Instance.new("UIScale")
+langScale.Parent = langCard
+local function updateLangScale()
+	local vp = camera.ViewportSize
+	if vp.X < 500 then
+		langScale.Scale = math.clamp((vp.X - 24) / 440, 0.65, 1)
+	else
+		langScale.Scale = 1
+	end
+end
+updateLangScale()
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateLangScale)
+
+local langHeader = Instance.new("TextLabel")
+langHeader.Size = UDim2.new(1, -24, 0, 32)
+langHeader.Position = UDim2.new(0, 12, 0, 12)
+langHeader.BackgroundTransparency = 1
+langHeader.Text = "وش لغتك؟"
+langHeader.TextColor3 = Color3.fromRGB(28, 224, 120)
+langHeader.Font = Enum.Font.GothamBold
+langHeader.TextSize = 20
+langHeader.ZIndex = 22
+langHeader.Parent = langCard
+
+local langSub = Instance.new("TextLabel")
+langSub.Size = UDim2.new(1, -24, 0, 20)
+langSub.Position = UDim2.new(0, 12, 0, 44)
+langSub.BackgroundTransparency = 1
+langSub.Text = "اختر لغتك وسيتم حفظها لهذا الحساب تلقائياً"
+langSub.TextColor3 = Color3.fromRGB(165, 172, 185)
+langSub.Font = Enum.Font.Gotham
+langSub.TextSize = 12
+langSub.ZIndex = 22
+langSub.Parent = langCard
+
+local langGridHolder = Instance.new("ScrollingFrame")
+langGridHolder.Size = UDim2.new(1, -24, 1, -132)
+langGridHolder.Position = UDim2.new(0, 12, 0, 72)
+langGridHolder.BackgroundTransparency = 1
+langGridHolder.BorderSizePixel = 0
+langGridHolder.ScrollBarThickness = 4
+langGridHolder.ScrollBarImageColor3 = Color3.fromRGB(28, 224, 120)
+langGridHolder.CanvasSize = UDim2.new(0, 0, 0, 0)
+langGridHolder.AutomaticCanvasSize = Enum.AutomaticSize.Y
+langGridHolder.ZIndex = 22
+langGridHolder.Parent = langCard
+
+local gridLayout = Instance.new("UIGridLayout")
+gridLayout.CellSize = UDim2.new(0.48, 0, 0, 36)
+gridLayout.CellPadding = UDim2.new(0.03, 0, 0, 8)
+gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
+gridLayout.Parent = langGridHolder
+
+local confirmLangBtn = Instance.new("TextButton")
+confirmLangBtn.Size = UDim2.new(1, -24, 0, 42)
+confirmLangBtn.Position = UDim2.new(0, 12, 1, -54)
+confirmLangBtn.BackgroundColor3 = Color3.fromRGB(28, 224, 120)
+confirmLangBtn.TextColor3 = Color3.fromRGB(10, 14, 12)
+confirmLangBtn.Font = Enum.Font.GothamBold
+confirmLangBtn.TextSize = 15
+confirmLangBtn.Text = "تأكيد اللغة"
+confirmLangBtn.ZIndex = 22
+confirmLangBtn.Parent = langCard
+
+local confirmCorner = Instance.new("UICorner")
+confirmCorner.CornerRadius = UDim.new(0, 10)
+confirmCorner.Parent = confirmLangBtn
+
+local selectedPendingLang = LANGUAGES[1]
+local langOptionButtons = {}
+
+local function refreshLangPickerVisuals()
+	langHeader.Text = selectedPendingLang.promptTitle
+	langSub.Text = selectedPendingLang.promptSub
+	confirmLangBtn.Text = selectedPendingLang.confirmBtn
+	for code, btn in pairs(langOptionButtons) do
+		local isSelected = (code == selectedPendingLang.code)
+		btn.BackgroundColor3 = isSelected and Color3.fromRGB(24, 52, 38) or Color3.fromRGB(23, 26, 32)
+		btn.TextColor3 = isSelected and Color3.fromRGB(28, 224, 120) or Color3.fromRGB(235, 238, 245)
+	end
+end
+
+for idx, entry in ipairs(LANGUAGES) do
+	local optBtn = Instance.new("TextButton")
+	optBtn.LayoutOrder = idx
+	optBtn.BackgroundColor3 = Color3.fromRGB(23, 26, 32)
+	optBtn.TextColor3 = Color3.fromRGB(235, 238, 245)
+	optBtn.Font = Enum.Font.GothamBold
+	optBtn.TextSize = 13
+	optBtn.Text = entry.nativeName
+	optBtn.ZIndex = 23
+	optBtn.Parent = langGridHolder
+
+	local oCorner = Instance.new("UICorner")
+	oCorner.CornerRadius = UDim.new(0, 8)
+	oCorner.Parent = optBtn
+
+	langOptionButtons[entry.code] = optBtn
+
+	optBtn.MouseButton1Click:Connect(function()
+		selectedPendingLang = entry
+		refreshLangPickerVisuals()
+	end)
+end
+
+confirmLangBtn.MouseButton1Click:Connect(function()
+	saveLanguageForAccount(selectedPendingLang)
+	applyLanguage(selectedPendingLang)
+	langBackdrop.Visible = false
+	mainFrame.Visible = true
+end)
+
+local savedLang = loadSavedLanguageForAccount()
+if savedLang then
+	applyLanguage(savedLang)
+	mainFrame.Visible = true
+else
+	applyLanguage(selectedPendingLang)
+	refreshLangPickerVisuals()
+	langBackdrop.Visible = true
+end
+
+-- ==========================================
+-- حلقات التحديث المستمرة
+-- ==========================================
+UserInputService.JumpRequest:Connect(function()
+	if state.infJumpEnabled then
+		local hum = getHumanoid()
+		if hum then
+			hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end
+end)
+
+RunService.Stepped:Connect(function()
+	local char = player.Character
+	if not char then return end
+
+	if state.noClipEnabled then
+		for _, part in ipairs(char:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = false
+			end
+		end
+	end
+
+	if state.wallWalkEnabled then
+		local root = getRoot(char)
+		if root then
+			local rayParams = RaycastParams.new()
+			rayParams.FilterDescendantsInstances = { char }
+			rayParams.FilterType = Enum.RaycastFilterType.Exclude
+			local hit = Workspace:Raycast(root.Position, root.CFrame.LookVector * 3, rayParams)
+			if hit then
+				root.AssemblyLinearVelocity = Vector3.new(
+					root.AssemblyLinearVelocity.X,
+					math.max(root.AssemblyLinearVelocity.Y, 22),
+					root.AssemblyLinearVelocity.Z
+				)
+			end
+		end
+	end
+end)
+
+RunService.RenderStepped:Connect(function()
+	local char = player.Character
+	local hum = getHumanoid(char)
+	local root = getRoot(char)
+
+	if hum then
+		if state.walkSpeedEnabled then
+			hum.WalkSpeed = state.walkSpeedValue
+		end
+		if state.jumpPowerEnabled then
+			hum.UseJumpPower = true
+			hum.JumpPower = state.jumpPowerValue
+		end
+	end
+
+	if state.flyEnabled and root and hum then
+		local moveDir = hum.MoveDirection
+		local vertical = 0
+		if flyAscend or UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+			vertical += 1
+		end
+		if flyDescend or UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+			vertical -= 1
+		end
+		local velocityVec = (moveDir * state.flySpeedValue) + Vector3.new(0, vertical * state.flySpeedValue, 0)
+		root.AssemblyLinearVelocity = velocityVec
+		root.CFrame = CFrame.lookAt(root.Position, root.Position + camera.CFrame.LookVector)
+	end
+
+	local elapsed = math.floor(os.clock() - state.sessionStart)
+	local h = math.floor(elapsed / 3600)
+	local m = math.floor((elapsed % 3600) / 60)
+	local s = elapsed % 60
+	timerLbl.Text = string.format("%02d:%02d:%02d", h, m, s)
+	playersCountLbl.Text = string.format("🎮  %s: %d / %d", state.lang.playersLbl, #Players:GetPlayers(), Players.MaxPlayers)
+end)
